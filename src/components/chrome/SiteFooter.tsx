@@ -1,22 +1,20 @@
 import Link from "next/link";
 import { profile } from "@/content/profile";
+import { resumeLink } from "@/lib/resume";
 
-const contactLinks = [
-  { label: "Email", href: `mailto:${profile.email}`, value: profile.email },
+// The address itself appears once in this section, as the primary link. It
+// used to be printed three times (the link, an "Email" row repeating it, and
+// a résumé row that was another mailto), which read as padding.
+const elsewhere = [
   { label: "GitHub", href: profile.links.github, value: "ghantasala-sr" },
   { label: "LinkedIn", href: profile.links.linkedin, value: "in/srithik" },
-  // Not a download. The href is a prefilled email, so asking is one click.
-  {
-    label: "Résumé",
-    href: profile.resumeOnRequest.href,
-    value: profile.resumeOnRequest.label,
-  },
 ] as const;
 
 export function SiteFooter() {
+  const resume = resumeLink();
   return (
-    <footer className="relative z-10 mt-32 rule-t">
-      <div className="shell py-16">
+    <footer id="contact" className="relative z-10 mt-10 rule-t">
+      <div className="shell pt-12 pb-12">
         <div className="grid gap-12 md:grid-cols-[1.4fr_1fr]">
           <div>
             <p className="label mb-6">Contact</p>
@@ -25,13 +23,10 @@ export function SiteFooter() {
             </h2>
             <p className="prose-measure mb-8 text-[0.9375rem] text-text-dim">
               {profile.location} · {profile.relocation}. The fastest way to
-              reach me is email. I read everything, and I will send my résumé
-              straight back if you ask for it.
+              reach me is email, and I read everything.
             </p>
             <a
               href={`mailto:${profile.email}`}
-              data-cursor="link"
-              data-magnetic
               className="group inline-flex items-center gap-3 border-b pb-1 text-lg transition-colors"
               style={{ borderColor: "var(--accent)" }}
             >
@@ -44,22 +39,30 @@ export function SiteFooter() {
                 →
               </span>
             </a>
+            <div className="mt-8">
+              <a
+                href={resume.href}
+                {...(resume.download
+                  ? { download: "Srinivasa-Rithik-Ghantasala-Resume.pdf" }
+                  : {})}
+                className="inline-flex h-11 items-center gap-2 px-5 font-medium transition-opacity hover:opacity-90"
+                style={{ background: "var(--accent)", color: "var(--bg)" }}
+              >
+                {resume.label}
+                <span aria-hidden="true">{resume.download ? "↓" : "→"}</span>
+              </a>
+            </div>
           </div>
 
           <div>
             <p className="label mb-6">Elsewhere</p>
             <ul className="space-y-0">
-              {contactLinks.map((link) => (
+              {elsewhere.map((link) => (
                 <li key={link.label}>
                   <a
                     href={link.href}
-                    target={link.href.startsWith("http") ? "_blank" : undefined}
-                    rel={
-                      link.href.startsWith("http")
-                        ? "noreferrer noopener"
-                        : undefined
-                    }
-                    data-cursor="link"
+                    target="_blank"
+                    rel="noreferrer noopener"
                     className="group flex items-baseline justify-between gap-4 border-b border-line py-3 transition-colors hover:border-line-strong"
                   >
                     <span className="label transition-colors group-hover:text-text">
@@ -75,7 +78,7 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="label">
             © {new Date().getFullYear()} {profile.name}
           </p>

@@ -4,7 +4,7 @@ import { Reveal } from "@/components/ui/Reveal";
 
 export function Principles() {
   return (
-    <section className="shell py-20">
+    <section className="shell py-14">
       <SectionHead
         index="04"
         label="How I work"

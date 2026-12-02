@@ -26,7 +26,10 @@ export function SiteHeader() {
     <header
       className="fixed inset-x-0 top-0 z-50 transition-colors duration-500"
       style={{
-        background: scrolled ? "color-mix(in oklab, var(--bg) 82%, transparent)" : "transparent",
+        // 95%, not 82%: at 82% the section labels and headings passing under
+        // the bar stayed legible through it, which read as the page being
+        // clipped rather than scrolling beneath a header.
+        background: scrolled ? "color-mix(in oklab, var(--bg) 95%, transparent)" : "transparent",
         backdropFilter: scrolled ? "blur(12px)" : "none",
         borderBottom: `1px solid ${scrolled ? "var(--line)" : "transparent"}`,
       }}
@@ -34,7 +37,6 @@ export function SiteHeader() {
       <div className="shell flex h-16 items-center justify-between gap-4">
         <Link
           href="/"
-          data-cursor="link"
           className="group flex items-baseline gap-2"
           aria-label={`${profile.name}, home`}
         >
@@ -54,8 +56,6 @@ export function SiteHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  data-cursor="link"
-                  data-magnetic
                   aria-current={active ? "page" : undefined}
                   className="label px-3 py-2 transition-colors hover:text-text"
                   style={active ? { color: "var(--text)" } : undefined}
@@ -77,8 +77,6 @@ export function SiteHeader() {
               permanently in reach, and the résumé now goes out by reply. */}
           <a
             href={`mailto:${profile.email}`}
-            data-cursor="link"
-            data-magnetic
             className="label ml-1 hidden h-8 items-center border px-3 transition-colors sm:flex"
             style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
           >

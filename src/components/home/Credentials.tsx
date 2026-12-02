@@ -8,7 +8,7 @@ import { education, publications } from "@/content/experience";
  */
 export function Credentials() {
   return (
-    <section className="shell py-20">
+    <section className="shell py-14">
       <SectionHead index="06" label="Education & research" />
 
       <div className="grid gap-x-14 gap-y-12 lg:grid-cols-2">
@@ -64,7 +64,6 @@ export function Credentials() {
                   href={p.href}
                   target="_blank"
                   rel="noreferrer noopener"
-                  data-cursor="link"
                   className="group block"
                 >
                   <div className="flex items-baseline gap-3">

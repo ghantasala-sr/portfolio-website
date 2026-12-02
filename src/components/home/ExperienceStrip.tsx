@@ -11,14 +11,13 @@ import { experience } from "@/content/experience";
  */
 export function ExperienceStrip() {
   return (
-    <section className="shell py-20">
+    <section className="shell py-14">
       <SectionHead
         index="03"
         label="Experience"
         action={
           <Link
             href="/about"
-            data-cursor="link"
             className="label transition-colors hover:text-text"
           >
             Full history →
@@ -62,7 +61,6 @@ export function ExperienceStrip() {
                   href={role.artifact.href}
                   target="_blank"
                   rel="noreferrer noopener"
-                  data-cursor="link"
                   className="label mt-4 inline-block border-b pb-0.5 transition-opacity hover:opacity-70"
                   style={{
                     borderColor: "var(--accent)",

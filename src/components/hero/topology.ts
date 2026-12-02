@@ -124,7 +124,18 @@ export const heroEdges: HeroEdge[] = [
   { from: "s8", to: "out", inA: 1, inB: 0, bowA: 0.5, duration: 0.55 },
 ];
 
-/** Node ids whose labels are worth showing on hover. */
+/**
+ * The four specialist agents carry a label at all times, not only on hover:
+ * they are the point of the diagram, and hover does not exist on a phone.
+ */
+export const PINNED_LABELS: ReadonlyMap<string, string> = new Map([
+  ["sec", "Security agent"],
+  ["perf", "Performance agent"],
+  ["style", "Style agent"],
+  ["test", "Test-coverage agent"],
+]);
+
+/** Node ids whose labels are worth showing on hover or tap. */
 export const labelledNodes = new Set([
   "src", "hook", "parse", "fan", "sec", "perf", "style", "test",
   "sum", "out", "ddb", "ltm",

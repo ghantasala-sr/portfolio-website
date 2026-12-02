@@ -1,10 +1,11 @@
 import {
-  SVG_VIEW,
+  PINNED_LABELS,
   buildEdgeCurves,
   heroNodes,
-  worldToSvg,
   type EdgeCurve,
+  type Vec3,
 } from "./topology";
+import { FALLBACK_VIEWBOX } from "./heroFrame";
 
 /**
  * Server-rendered, unconditionally, always.
@@ -14,16 +15,21 @@ import {
  * (so CLS stays at zero), is what crawlers and Lighthouse see, works with JS
  * off, and is what we fall back to on `webglcontextlost`.
  *
- * It renders state B (the resolved Argus topology), because that is the more
- * legible of the two states for someone who will never see the animation.
+ * It renders state B (the resolved Argus topology), framed by heroFrame.ts so
+ * it sits exactly where the WebGL scene will draw it: the cross-fade between
+ * the two is then a change of rendering, not a jump in layout. The box insets
+ * below mirror BAND_TOP and bandBottom() there.
  */
 
+/** World units straight into the viewBox, with y flipped. */
+const svgXY = (v: Vec3): [number, number] => [v[0], -v[1]];
+
 function pathFor(c: EdgeCurve): string {
-  const [x0, y0] = worldToSvg(c.p0);
-  const [x1, y1] = worldToSvg(c.c1);
-  const [x2, y2] = worldToSvg(c.c2);
-  const [x3, y3] = worldToSvg(c.p3);
-  const r = (n: number) => Math.round(n * 10) / 10;
+  const [x0, y0] = svgXY(c.p0);
+  const [x1, y1] = svgXY(c.c1);
+  const [x2, y2] = svgXY(c.c2);
+  const [x3, y3] = svgXY(c.p3);
+  const r = (n: number) => Math.round(n * 1000) / 1000;
   return `M ${r(x0)} ${r(y0)} C ${r(x1)} ${r(y1)}, ${r(x2)} ${r(y2)}, ${r(x3)} ${r(y3)}`;
 }
 
@@ -37,11 +43,12 @@ export function HeroFallback({ visible = true }: { visible?: boolean }) {
       className="pointer-events-none absolute inset-0 transition-opacity duration-[1200ms] ease-out"
       style={{ opacity: visible ? 1 : 0 }}
     >
+      <div className="absolute inset-x-[2%] bottom-[150px] top-[76px] sm:bottom-[110px]">
       <svg
-        viewBox={`0 0 ${SVG_VIEW.w} ${SVG_VIEW.h}`}
+        viewBox={FALLBACK_VIEWBOX}
         className="h-full w-full"
         fill="none"
-        preserveAspectRatio="xMidYMid slice"
+        preserveAspectRatio="xMidYMid meet"
       >
         <defs>
           <radialGradient id="hero-node-glow">
@@ -57,9 +64,9 @@ export function HeroFallback({ visible = true }: { visible?: boolean }) {
               <path
                 key={`e${i}`}
                 d={pathFor(c.b)}
-                stroke="var(--line-strong)"
+                stroke="var(--diagram-line)"
                 strokeWidth={1.4}
-                opacity={0.75}
+                vectorEffect="non-scaling-stroke"
               />
             ) : null,
           )}
@@ -81,13 +88,13 @@ export function HeroFallback({ visible = true }: { visible?: boolean }) {
                 3 * u * t * t * c.b.c2[k] +
                 t * t * t * c.b.p3[k];
             }
-            const [x, y] = worldToSvg(p);
+            const [x, y] = svgXY(p);
             return (
               <circle
                 key={`p${i}`}
                 cx={x}
                 cy={y}
-                r={2.6}
+                r={0.03}
                 fill="var(--accent)"
                 opacity={0.85}
               />
@@ -98,9 +105,10 @@ export function HeroFallback({ visible = true }: { visible?: boolean }) {
         {/* Nodes in state B */}
         <g>
           {heroNodes.map((n) => {
-            const [x, y] = worldToSvg(n.b);
-            const size = (n.size ?? 1) * 5.2;
+            const [x, y] = svgXY(n.b);
+            const size = (n.size ?? 1) * 0.075;
             const isHub = (n.size ?? 1) >= 1.1;
+            const pinned = PINNED_LABELS.has(n.id);
             return (
               <g key={n.id}>
                 {isHub && (
@@ -111,14 +119,16 @@ export function HeroFallback({ visible = true }: { visible?: boolean }) {
                   cy={y}
                   r={size}
                   fill="var(--bg)"
-                  stroke={isHub ? "var(--accent)" : "var(--muted)"}
+                  stroke={isHub || pinned ? "var(--accent)" : "var(--muted)"}
                   strokeWidth={1.6}
+                  vectorEffect="non-scaling-stroke"
                 />
               </g>
             );
           })}
         </g>
       </svg>
+      </div>
     </div>
   );
 }

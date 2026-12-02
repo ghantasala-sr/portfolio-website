@@ -139,7 +139,6 @@ function FilterButton({
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      data-cursor="link"
       className="label flex items-center gap-2 border px-3 py-2 transition-colors"
       style={{
         borderColor: selected ? "var(--accent)" : "var(--line)",

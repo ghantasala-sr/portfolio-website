@@ -21,7 +21,6 @@ export function ProjectCard({
   return (
     <Link
       href={`/work/${project.slug}`}
-      data-cursor="view"
       className="group relative flex flex-col border-t border-line pt-6 transition-colors duration-500 hover:border-line-strong"
     >
       <div className="mb-5 flex items-start justify-between gap-4">
@@ -70,7 +69,7 @@ export function ProjectCard({
               >
                 {f.value}
               </dt>
-              <dd className="label mt-1.5 max-w-[18ch] leading-snug">
+              <dd className="metric-label mt-1.5 max-w-[24ch] text-[0.8125rem] leading-snug text-text-dim">
                 {f.label}
               </dd>
             </div>

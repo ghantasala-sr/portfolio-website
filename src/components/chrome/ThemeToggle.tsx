@@ -22,8 +22,6 @@ export function ThemeToggle() {
           ? `Switch to ${isDark ? "blueprint (light)" : "instrument (dark)"} theme`
           : "Toggle theme"
       }
-      data-cursor="link"
-      data-magnetic
       className="group flex h-8 items-center gap-2 border border-line px-2.5 text-muted transition-colors hover:border-line-strong hover:text-text"
     >
       <span className="label hidden transition-colors group-hover:text-text sm:inline">

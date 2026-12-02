@@ -18,14 +18,24 @@
   --line-strong: #2b313b;
 
   /* Four text tiers, all of which carry information and therefore all of
-     which clear WCAG AA 4.5:1 against --bg. Verified, not eyeballed:
-     17.3 / 9.0 / 7.8 / 5.1. `--faint` was originally #4a5058 at 2.45:1,
-     which failed even the 3:1 non-text threshold while being used for stack
-     chips, fact citations and DOI lines. */
+     which clear WCAG AA 4.5:1 against --bg and every surface. Verified, not
+     eyeballed: 17.3 / 11.2 / 9.5 / 7.3 against --bg, and no lower than 6.9
+     against --surface. `--faint` was originally #4a5058 at 2.45:1, then
+     #7a828e at 5.1:1, which passed on paper but at 11px mono uppercase was
+     still the hardest thing on the page to read. */
   --text: #edeff2;
-  --text-dim: #a8afba;
-  --muted: #9aa2ad;
-  --faint: #7a828e;
+  --text-dim: #bcc3cd;
+  --muted: #adb4be;
+  --faint: #959daa;
+
+  /* The italic third line of the headline. It was --muted, a grey-blue that
+     read as disabled; it is meant to be secondary, not faint. 11.2:1. */
+  --headline-tail: #bcc3cd;
+
+  /* Drawn connections in the hero diagram and its legend. Mint at reduced
+     strength, 5.5:1 against --bg, so the lines read as structure. The old
+     --line-strong stroke was 1.4:1 and the diagram read as loose rings. */
+  --diagram-line: #4b9479;
 
   --accent: #7df9c4;
   --accent-dim: #4fd7a0;
@@ -50,13 +60,17 @@
   --line: #dfddd6;
   --line-strong: #c4c1b8;
 
-  /* Same rule in light: 17.5 / 9.5 / 5.6 / 4.8. The gap between the last two
-     is narrow because 4.5:1 on a light ground leaves little room: they are
-     differentiated by size and weight rather than by lightness alone. */
+  /* Same rule in light: 17.5 / 9.5 / 6.9 / 5.6 against --bg, and at least
+     5.3 against every surface. The last two are differentiated by size and
+     weight as well as lightness, since 4.5:1 on a light ground leaves little
+     room. */
   --text: #101114;
   --text-dim: #3d4148;
-  --muted: #5c6270;
-  --faint: #676e7c;
+  --muted: #4f5562;
+  --faint: #5c6370;
+
+  --headline-tail: #3d4148;
+  --diagram-line: #a9a59a;
 
   --accent: #0b7a55;
   --accent-dim: #0e9468;
@@ -116,9 +130,18 @@
 
 /* NOTE: deliberately no `scroll-behavior: smooth` here. It fights Lenis
    and produces scroll that argues with itself. */
+/* The header is fixed and 64px tall. Lenis reads scroll-padding-top for its
+   anchor scrolls and the browser uses it for native ones; scroll-margin-top
+   covers sections reached any other way (focus, find-in-page, a hash on
+   load). Both clear the header with room to spare. */
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-padding-top: 6rem;
+  scroll-padding-top: 5.5rem;
+}
+
+section[id],
+[id]:target {
+  scroll-margin-top: 5.5rem;
 }
 
 body {
@@ -202,6 +225,16 @@ a {
   text-decoration: none;
 }
 
+/* Labels under a metric. Short phrases in narrow cells, so they wrap only at
+   spaces: no hyphenation and no breaking inside a word. */
+.metric-label {
+  -webkit-hyphens: manual;
+  hyphens: manual;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-wrap: balance;
+}
+
 ::selection {
   background: var(--accent);
   color: var(--bg);
@@ -242,9 +275,12 @@ a {
 
 /* ── Utilities ────────────────────────────────────────────────────────── */
 
+/* 12px. These were 11px, and at that size uppercase mono with tracking was
+   the hardest text on the site to scan; recruiters skim exactly these lines
+   (dates, locations, lanes). */
 @utility label {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -254,7 +290,7 @@ a {
 
 @utility label-accent {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -403,6 +439,13 @@ a {
 }
 .enter-rise:nth-of-type(3) > span {
   animation-delay: 0.3s;
+}
+
+/* `.enter-lift`: the status pill and location. Like `.enter-rise`, transform
+   only, so the "open to roles" line is painted on the very first frame and
+   never waits on an animation that a background tab may have paused. */
+.enter-lift {
+  animation: enter-rise 0.9s var(--ease-out-expo) backwards;
 }
 
 /* `.enter-fade`: for everything that is NOT an LCP candidate. Opacity is

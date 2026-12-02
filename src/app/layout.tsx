@@ -6,7 +6,6 @@ import { ScrollProvider } from "@/lib/scroll/ScrollProvider";
 import { SiteHeader } from "@/components/chrome/SiteHeader";
 import { SiteFooter } from "@/components/chrome/SiteFooter";
 import { Cursor } from "@/components/chrome/Cursor";
-import { BootSequence } from "@/components/chrome/BootSequence";
 import { TrackView } from "@/components/chrome/TrackView";
 import { profile } from "@/content/profile";
 
@@ -75,7 +74,6 @@ export default function RootLayout({
             </a>
             <div className="overlay-grid" aria-hidden="true" />
             <div className="overlay-grain" aria-hidden="true" />
-            <BootSequence />
             <TrackView />
             <Cursor />
             <SiteHeader />

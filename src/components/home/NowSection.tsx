@@ -4,11 +4,11 @@ import { Reveal } from "@/components/ui/Reveal";
 
 export function NowSection() {
   return (
-    <section className="shell py-20">
+    <section id="now" className="shell pt-14 pb-6">
       <SectionHead
         index="07"
         label="Now"
-        title="What I'm building this month"
+        title="What I'm working on"
         action={
           <span className="label" style={{ color: "var(--accent)" }}>
             Updated {now.updated}
@@ -31,7 +31,6 @@ export function NowSection() {
                     href={item.href}
                     target="_blank"
                     rel="noreferrer noopener"
-                    data-cursor="link"
                     className="whitespace-nowrap border-b transition-colors hover:text-text"
                     style={{ borderColor: "var(--accent)" }}
                   >

@@ -69,7 +69,6 @@ export default function AboutPage() {
                       href={role.artifact.href}
                       target="_blank"
                       rel="noreferrer noopener"
-                      data-cursor="link"
                       className="label mt-4 inline-block border-b pb-0.5 transition-colors hover:text-text"
                       style={{
                         borderColor: "var(--accent)",
@@ -175,7 +174,6 @@ export default function AboutPage() {
                 href={p.href}
                 target="_blank"
                 rel="noreferrer noopener"
-                data-cursor="link"
                 className="group block"
               >
                 <div className="mb-3 flex items-baseline gap-4">

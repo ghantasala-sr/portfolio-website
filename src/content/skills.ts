@@ -157,6 +157,60 @@ export const skills: SkillGroup[] = [
   },
 ];
 
+/**
+ * The short "core" list at the top of the Stack section: the tools the most
+ * projects on this site are built on, and the ones I want to be hired for.
+ * Chosen by counting how many linked repos list each one (Python in 15 of 21,
+ * FastAPI in 10, and so on down), then keeping the ones that sit on the AI
+ * systems, data engineering and backend tracks.
+ *
+ * TODO(rithik): confirm this is the list you use day to day, and reorder if
+ * not. Every entry must match an item in `skills` exactly; the check below
+ * fails the build otherwise, so the core list can never name a tool that the
+ * full list does not.
+ */
+export const coreSkills = [
+  "Python",
+  "SQL",
+  "TypeScript",
+  "FastAPI",
+  "PostgreSQL",
+  "LangGraph",
+  "RAG pipelines",
+  "dbt",
+  "Airflow",
+  "Snowflake",
+  "Docker",
+  "Terraform",
+  "OpenTelemetry",
+] as const;
+
+{
+  const all = new Set(skills.flatMap((g) => g.items));
+  const missing = coreSkills.filter((c) => !all.has(c));
+  if (missing.length) {
+    throw new Error(`coreSkills not in skills: ${missing.join(", ")}`);
+  }
+}
+
+/**
+ * Display order for the supporting groups, by what I want to be hired for
+ * rather than by how the list happens to be written. The first three are the
+ * hiring tracks and get more weight on the page.
+ */
+export const skillGroupOrder = [
+  "AI & LLM Systems",
+  "Data Engineering",
+  "Backend & Full-Stack",
+  "Cloud & DevOps",
+  "Observability & Quality",
+  "Security & Governance",
+  "Languages",
+  "ML",
+  "BI & Analytics",
+  "AI Development Tools",
+] as const;
+
 /** Headline numbers for the home page strip. Each one is checkable. */
 export const verifiedStats = [
   {
@@ -193,14 +247,28 @@ export interface NowItem {
   href?: string;
 }
 
-/** What I'm building now. Anchored on the most recently pushed repo. */
+/**
+ * What I'm working on now.
+ *
+ * Checked against GitHub on 2 December 2026, rather than guessed:
+ *   - Shoplite: last pushed 2026-12-01 (Kafka backbone, analytics worker,
+ *     KEDA on Kafka lag, deployed to prod). The most recent work, so it leads.
+ *   - DocIntel: last pushed 2026-08-11. It was the "Building" entry when this
+ *     section said July; it is no longer the most recent repo.
+ *   - Argus: last pushed 2026-03-04. No timing harness committed yet, so it
+ *     stays under "Next" rather than moving up to "Building".
+ *
+ * TODO(rithik): confirm Building and Thinking about. If DocIntel is still in
+ * active development off GitHub, swap it back in. "Thinking about" is
+ * unchanged from July because it is an opinion, not a fact I can check.
+ */
 export const now: { updated: string; items: NowItem[] } = {
-  updated: "July 2026",
+  updated: "December 2026",
   items: [
     {
       label: "Building",
- body: "DocIntel, serverless document intelligence on GCP, built level by level from a single container up to least-privilege service accounts, Terraform and CI. Most recently rewrote the processor from Python to Go on the same trigger.",
-      href: "https://github.com/ghantasala-sr/DocIntel",
+      body: "ShopLite, a small order platform kept deliberately simple so that operating it is the point. Most recently moved its event backbone from Redis Streams to Kafka on Strimzi, added an analytics consumer, and put the notification workers on KEDA scaling by consumer lag.",
+      href: "https://github.com/ghantasala-sr/Shoplite",
     },
     {
       label: "Thinking about",
@@ -210,6 +278,7 @@ export const now: { updated: string; items: NowItem[] } = {
     {
       label: "Next",
       body: "Adding a timing harness to Argus so its end-to-end review latency becomes a measured number instead of one I decline to publish.",
+      href: "https://github.com/ghantasala-sr/Argus---Event-Driven-Agent-Architecture",
     },
     {
       label: "Looking for",

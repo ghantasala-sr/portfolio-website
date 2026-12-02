@@ -74,7 +74,6 @@ export function LoginForm({ configured }: { configured: boolean }) {
           <button
             type="submit"
             disabled={!configured || busy || password.length === 0}
-            data-cursor="link"
             className="h-11 w-full font-medium transition-opacity disabled:opacity-40"
             style={{ background: "var(--accent)", color: "var(--bg)" }}
           >

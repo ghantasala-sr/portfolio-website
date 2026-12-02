@@ -29,10 +29,9 @@ export const profile = {
   },
 
   /**
-   * No PDF is published. The résumé goes out on request, so every prompt for it
-   * is a prefilled email rather than a download: it starts a conversation, and
-   * it means there is no stale copy of my CV sitting on a public URL being
-   * indexed after I have moved on.
+   * The fallback for every résumé button while no PDF is published: a
+   * prefilled email asking for it. Once public/resume.pdf exists the buttons
+   * download it instead; see src/lib/resume.ts.
    */
   resumeOnRequest: {
     label: "On request",

@@ -89,7 +89,7 @@ export function ServiceBurst() {
 
         const el = document.createElement("div");
         el.className =
-          "absolute left-0 top-0 flex items-center gap-1.5 whitespace-nowrap border px-2 py-1 font-mono text-[0.625rem] uppercase tracking-wider";
+          "absolute left-0 top-0 flex items-center gap-1.5 whitespace-nowrap border px-2 py-1 font-mono text-[0.75rem] uppercase tracking-wider";
         el.style.borderColor = PROVIDER_COLOR[svc.provider];
         el.style.color = "var(--text)";
         el.style.background = "color-mix(in oklab, var(--bg) 82%, transparent)";

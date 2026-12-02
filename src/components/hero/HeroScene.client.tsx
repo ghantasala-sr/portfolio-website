@@ -9,7 +9,8 @@ import {
 } from "@/lib/scroll/renderBridge";
 import { scrollState, setSceneVisible } from "@/lib/scroll/scrollState";
 import { readTokenLinear } from "@/lib/theme/readTokens";
-import { HeroGraph, type HoverInfo } from "./HeroGraph";
+import { HeroGraph } from "./HeroGraph";
+import { CAMERA_FOV } from "./heroFrame";
 import { MAX_PACKETS } from "./packets/scheduler";
 
 /**
@@ -35,8 +36,6 @@ export default function HeroScene({
   onReady: () => void;
   onLost: () => void;
 }) {
-  const [hover, setHover] = useState<HoverInfo | null>(null);
-  const labelRef = useRef<HTMLDivElement>(null);
   const budgetRef = useRef<number>(MAX_PACKETS);
   const readyRef = useRef(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -71,18 +70,6 @@ export default function HeroScene({
       setSceneVisible("hero", false);
     };
   }, []);
-
-  // Position the hover label by writing transform directly, not via state.
-  useEffect(() => {
-    const el = labelRef.current;
-    if (!el) return;
-    if (hover) {
-      el.style.transform = `translate3d(${hover.x}px, ${hover.y}px, 0) translate(-50%, -140%)`;
-      el.style.opacity = "1";
-    } else {
-      el.style.opacity = "0";
-    }
-  }, [hover]);
 
   const handleCreated = useCallback(
     (state: RootState) => {
@@ -135,7 +122,7 @@ export default function HeroScene({
         frameloop="never"
         dpr={[1, 1.75]}
         gl={{ antialias: false, alpha: true }}
-        camera={{ position: [0, 0, 6], fov: 42, near: 0.1, far: 100 }}
+        camera={{ position: [0, 0, 6], fov: CAMERA_FOV, near: 0.1, far: 200 }}
         className="!pointer-events-none"
         onCreated={handleCreated}
         aria-hidden="true"
@@ -157,38 +144,9 @@ export default function HeroScene({
         <HeroGraph
           accentLinear={tokens.accent}
           dimLinear={tokens.dim}
-          onHover={setHover}
           budgetRef={budgetRef}
         />
       </Canvas>
-
-      {/* Hover label. A plain DOM element, NOT drei's <Html>, that re-syncs
-          transforms against a pinned section's own transforms every frame and
-          is a well-known jank source. */}
-      <div
-        ref={labelRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 z-20 opacity-0 transition-opacity duration-200"
-        style={{ willChange: "transform, opacity" }}
-      >
-        <div
-          className="whitespace-nowrap border px-2.5 py-1.5"
-          style={{
-            borderColor: "var(--accent)",
-            background: "color-mix(in oklab, var(--bg) 88%, transparent)",
-            backdropFilter: "blur(6px)",
-          }}
-        >
-          <div className="font-mono text-[0.6875rem] font-medium tracking-wide text-text">
-            {hover?.label}
-          </div>
-          {hover?.meta && (
-            <div className="font-mono text-[0.625rem]" style={{ color: "var(--muted)" }}>
-              {hover.meta}
-            </div>
-          )}
-        </div>
-      </div>
     </div>
   );
 }

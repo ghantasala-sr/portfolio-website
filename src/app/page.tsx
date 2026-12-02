@@ -8,24 +8,43 @@ import { Principles } from "@/components/home/Principles";
 import { NowSection } from "@/components/home/NowSection";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { Reveal } from "@/components/ui/Reveal";
-import { ProjectCard } from "@/components/work/ProjectCard";
-import { featuredProjects, projects } from "@/content/projects";
-import { projectCount, spellOut, spellOutLower } from "@/content/counts";
+import { ShowcaseCard } from "@/components/work/ShowcaseCard";
+import { getProject, projects } from "@/content/projects";
+import { projectCount, spellOutLower } from "@/content/counts";
 import { profile } from "@/content/profile";
+import { resumeLink } from "@/lib/resume";
 
-/** The lead four get the large treatment; the rest are compact. */
-const LEAD_COUNT = 4;
-const leadProjects = featuredProjects.slice(0, LEAD_COUNT);
-const restProjects = featuredProjects.slice(LEAD_COUNT);
+/**
+ * The six on the home page, chosen for the strongest measured outcome rather
+ * than for size: a leak count driven to zero (Gatekeeper), a recovery time
+ * against its target (Enclave), a significance test and a calibrated recall
+ * (VoiceDesk), a 190x mount (AdSight), a replay with no duplicates
+ * (ShopLite), and a judge validated against human labels (Lincoln). Everything
+ * else is one click away on /work, and every case study still exists.
+ */
+const SHOWCASE = [
+  "shoplite",
+  "gatekeeper",
+  "gatekeeper-enclave",
+  "voicedesk",
+  "adsight",
+  "lincoln-judge-evals",
+] as const;
+const showcase = SHOWCASE.map((slug) => {
+  const p = getProject(slug);
+  if (!p) throw new Error(`Showcase project missing: ${slug}`);
+  return p;
+});
 
 export default function Home() {
+  const resume = resumeLink();
   return (
     <>
-      <Hero />
+      <Hero resume={resume} />
 
       {/* About. Two columns so the paragraph does not float alone in a wide
           empty band, the right column carries the facts a reader wants next. */}
-      <section className="shell py-20">
+      <section className="shell py-16">
         <SectionHead index="01" label="About" />
         <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[1.5fr_1fr]">
           <div>
@@ -48,8 +67,7 @@ export default function Home() {
             <Reveal delay={0.1} className="mt-8">
               <Link
                 href="/about"
-                data-cursor="link"
-                data-magnetic
+               
                 className="group inline-flex items-center gap-3 border-b pb-1 transition-colors"
                 style={{ borderColor: "var(--accent)" }}
               >
@@ -88,49 +106,54 @@ export default function Home() {
 
       <StatStrip />
 
-      {/* Selected work.
-          Two tiers rather than a row of equal cards: a featured card carries
-          the full summary and four facts, so every featured project at that
-          size would run to twice the height of the rest of the page combined.
-          The lead four get that treatment; the remainder are compact and
-          three-up. Counts stay out of this comment because they change. */}
-      <section id="work" className="shell py-20">
+      {/* Selected work. Six cards, each led by its architecture, two
+          numbers apiece. This was fifteen text cards in a row, each with a
+          paragraph, four facts and a stack list, which is a wall rather than
+          a shortlist. */}
+      <section id="work" className="shell py-16">
         <SectionHead
           index="02"
           label="Selected work"
-          title={`${spellOut(featuredProjects.length)} systems, each with its architecture and the decisions behind it`}
-          intro={`Every case study walks the real topology (drawn from the code, not the README), and every number links back to something checkable in the repository. The full index has all ${spellOutLower(projectCount)}.`}
+          title="Six systems, each with a number I can point at"
+          intro={`Each card shows the system's real topology, drawn from the code, with the request path in green. Every number links back to something checkable in the repository. The full index has all ${spellOutLower(projectCount)}.`}
           action={
             <Link
               href="/work"
-              data-cursor="link"
               className="label transition-colors hover:text-text"
+              style={{ color: "var(--accent)" }}
             >
               All {projects.length} →
             </Link>
           }
         />
 
-        <div className="grid gap-x-14 gap-y-4 md:grid-cols-2">
-          {leadProjects.map((p, i) => (
-            <Reveal key={p.slug} delay={(i % 2) * 0.06}>
-              <ProjectCard project={p} index={i} featured />
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {showcase.map((p, i) => (
+            <Reveal key={p.slug} delay={(i % 3) * 0.05} className="h-full">
+              <ShowcaseCard project={p} />
             </Reveal>
           ))}
         </div>
 
-        {restProjects.length > 0 && (
-          <div className="mt-6 grid gap-x-12 gap-y-2 border-t border-line pt-6 md:grid-cols-2 lg:grid-cols-3">
-            {restProjects.map((p, i) => (
-              <Reveal key={p.slug} delay={(i % 3) * 0.05}>
-                <ProjectCard
-                  project={p}
-                  index={leadProjects.length + i}
-                />
-              </Reveal>
-            ))}
-          </div>
-        )}
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Link
+            href="/work"
+            className="group flex h-11 items-center gap-2 border px-5 font-medium transition-colors hover:bg-[color-mix(in_oklab,var(--accent)_12%,transparent)]"
+            style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+          >
+            See all {projects.length} projects
+            <span
+              aria-hidden="true"
+              className="transition-transform duration-300 group-hover:translate-x-1"
+            >
+              →
+            </span>
+          </Link>
+          <p className="ragged text-[0.9375rem] text-text-dim">
+            Including Argus, ObserveAI, SecSignal and DocIntel, each with its
+            own case study.
+          </p>
+        </div>
       </section>
 
       <ExperienceStrip />

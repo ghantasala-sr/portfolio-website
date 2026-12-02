@@ -11,30 +11,29 @@ import {
   matrixUniformsGLSL,
 } from "@/components/webgl/billboard";
 import {
+  PINNED_LABELS,
   buildEdgeCurves,
   heroNodes,
   packCurveTexture,
-  labelledNodes,
 } from "./topology";
+import { heroFrame } from "./heroFrame";
 import {
   createCurveTexture,
   createPacketMaterial,
 } from "./packets/packetMaterial";
 import { PacketScheduler, MAX_PACKETS } from "./packets/scheduler";
 
-/** Hover result reported up to the DOM label. */
-export interface HoverInfo {
-  id: string;
-  label: string;
-  meta: string;
-  x: number;
-  y: number;
-}
-
 /* ─────────────────────────────────────────────────────────────────────────
-   Wires: all edges merged into one geometry, one draw call. A faint gradient
+   Wires: all edges merged into one geometry, one draw call. A gradient
    scrolls along each wire so the topology reads as energized between packet
    bursts. Also doubles as the lowest-power tier.
+
+   The base level used to be 0.055 alpha, additive, which against the near-
+   black ground left the wires effectively invisible: the diagram read as
+   loose rings with no connections. Note the RawShaderMaterial writes the
+   linear accent straight to an sRGB canvas with no conversion, so the alpha
+   needed is higher than it looks: 0.55 lands the wires near --diagram-line
+   (#4b9479), the same weight as the SVG fallback's strokes.
    ──────────────────────────────────────────────────────────────────────── */
 
 const SEGMENTS = 26;
@@ -103,8 +102,8 @@ const wireFragment = /* glsl */ `
     if (vPresence < 0.01) discard;
     // A slow travelling brightening: the wire is carrying current.
     float pulse = 0.5 + 0.5 * sin((vT * 5.0 - uTime * 0.55) * 3.14159);
-    float a = (uBase + pulse * 0.055) * vPresence;
-    fragColor = vec4(uColor * (0.55 + pulse * 0.5), a);
+    float a = (uBase + pulse * 0.18) * vPresence;
+    fragColor = vec4(uColor * (0.85 + pulse * 0.25), a);
   }
 `;
 
@@ -157,10 +156,15 @@ function Wires({
 
   useEffect(() => () => geometry.dispose(), [geometry]);
 
+  const { size } = useThree();
+
   useFrame(() => {
     if (matRef.current) {
       matRef.current.uniforms.uTime.value = scrollState.sceneTime;
       matRef.current.uniforms.uMorph.value = scrollState.morph;
+      // Half-width in world units for a ~2px line at any framing.
+      const { ppu } = heroFrame(size.width, size.height);
+      matRef.current.uniforms.uWidth.value = 1.05 / ppu;
     }
   });
 
@@ -174,6 +178,11 @@ function Wires({
         transparent
         depthWrite={false}
         depthTest={false}
+        // Both faces. The ribbon's winding depends on which way an edge runs,
+        // so with the default FrontSide every edge drawn in one direction was
+        // back-face culled outright. That, more than the low alpha, is why the
+        // dark hero showed nodes with almost no connections between them.
+        side={THREE.DoubleSide}
         blending={THREE.AdditiveBlending}
         uniforms={{
           uCurves: { value: curveTexture },
@@ -181,7 +190,7 @@ function Wires({
           uMorph: { value: 0 },
           uWidth: { value: 0.012 },
           uColor: { value: accent },
-          uBase: { value: 0.055 },
+          uBase: { value: 0.55 },
         }}
       />
     </mesh>
@@ -237,7 +246,7 @@ const nodeFragment = /* glsl */ `
     float a = ring * (0.85 + vHover * 0.15) + glow * 0.55 + core;
     if (a < 0.005) discard;
 
-    vec3 col = mix(uDim, uColor, min(1.0, 0.35 + vHover));
+    vec3 col = mix(uDim, uColor, min(1.0, 0.6 + vHover));
     fragColor = vec4(col, a);
   }
 `;
@@ -251,11 +260,9 @@ export const heroShaderSources = {
 function Nodes({
   accent,
   dim,
-  hoverRef,
 }: {
   accent: THREE.Color;
   dim: THREE.Color;
-  hoverRef: React.RefObject<string | null>;
 }) {
   const matRef = useRef<THREE.RawShaderMaterial>(null);
   const count = heroNodes.length;
@@ -280,9 +287,17 @@ function Nodes({
 
   useEffect(() => () => geometry.dispose(), [geometry]);
 
+  const { size } = useThree();
+
   useFrame((_, dt) => {
+    // Nodes stay at least ~12px across on a phone, where the fitted graph is
+    // drawn at a quarter of its desktop scale.
+    if (matRef.current) {
+      const { ppu } = heroFrame(size.width, size.height);
+      matRef.current.uniforms.uScale.value = Math.max(1, 12 / (0.19 * ppu));
+    }
     const m = scrollState.morph;
-    const hovered = hoverRef.current;
+    const hovered = scrollState.hoverId;
     const pos = posAttr.array as Float32Array;
     const meta = metaAttr.array as Float32Array;
 
@@ -292,7 +307,9 @@ function Nodes({
       pos[i * 3 + 1] = n.a[1] + (n.b[1] - n.a[1]) * m;
       pos[i * 3 + 2] = n.a[2] + (n.b[2] - n.a[2]) * m;
 
-      const target = hovered === n.id ? 1 : 0;
+      // The four labelled specialists sit part-lit permanently.
+      const target =
+        hovered === n.id ? 1 : PINNED_LABELS.has(n.id) ? 0.4 : 0;
       const cur = meta[i * 2 + 1];
       meta[i * 2 + 1] = cur + (target - cur) * Math.min(1, dt * 10);
     }
@@ -360,9 +377,13 @@ function Packets({
     [geometry, material],
   );
 
+  const { size } = useThree();
+
   useFrame(() => {
     const t = scrollState.sceneTime;
     scheduler.update(t);
+    const { ppu } = heroFrame(size.width, size.height);
+    material.uniforms.uScale.value = Math.max(1, 12 / (0.19 * ppu));
 
     material.uniforms.uTime.value = t;
     material.uniforms.uMorph.value = scrollState.morph;
@@ -389,16 +410,13 @@ function Packets({
 export function HeroGraph({
   accentLinear,
   dimLinear,
-  onHover,
   budgetRef,
 }: {
   accentLinear: [number, number, number];
   dimLinear: [number, number, number];
-  onHover: (info: HoverInfo | null) => void;
   budgetRef: React.RefObject<number>;
 }) {
   const { camera, size } = useThree();
-  const hoverRef = useRef<string | null>(null);
   const groupRef = useRef<THREE.Group>(null);
 
   const accent = useMemo(
@@ -416,66 +434,23 @@ export function HeroGraph({
 
   useEffect(() => () => curveTexture.dispose(), [curveTexture]);
 
-  // Hover by CPU screen-space projection rather than raycasting. The canvas
-  // keeps pointer-events: none, so scrolling and text selection over the
-  // pinned hero behave natively, and there is nothing to raycast against.
-  const projected = useMemo(() => new THREE.Vector3(), []);
+  // Hover and tap live in HeroLabels (DOM), which shares heroFrame() with the
+  // camera below, so the canvas keeps pointer-events: none and scrolling and
+  // text selection over the pinned hero behave natively.
   useFrame((_, dt) => {
-    // Pointer parallax, damped.
+    // Pointer parallax, damped. Kept small: labels are placed without it.
     if (groupRef.current) {
-      const tx = scrollState.pointerY * 0.07;
-      const ty = scrollState.pointerX * 0.12;
+      const tx = scrollState.pointerY * 0.035;
+      const ty = scrollState.pointerX * 0.06;
       groupRef.current.rotation.x +=
         (tx - groupRef.current.rotation.x) * Math.min(1, dt * 2.4);
       groupRef.current.rotation.y +=
         (ty - groupRef.current.rotation.y) * Math.min(1, dt * 2.4);
     }
 
-    // Camera dolly toward the scroll-driven target.
-    camera.position.z +=
-      (scrollState.camZ - camera.position.z) * Math.min(1, dt * 3.2);
-
-    const px = ((scrollState.pointerX + 1) / 2) * size.width;
-    const py = ((1 - scrollState.pointerY) / 2) * size.height;
-
-    let best: string | null = null;
-    let bestDist = 46; // px
-    let bx = 0;
-    let by = 0;
-    let bestNode = heroNodes[0];
-
-    const m = scrollState.morph;
-    for (const n of heroNodes) {
-      if (!labelledNodes.has(n.id)) continue;
-      projected.set(
-        n.a[0] + (n.b[0] - n.a[0]) * m,
-        n.a[1] + (n.b[1] - n.a[1]) * m,
-        n.a[2] + (n.b[2] - n.a[2]) * m,
-      );
-      if (groupRef.current) projected.applyMatrix4(groupRef.current.matrixWorld);
-      projected.project(camera);
-      const sx = ((projected.x + 1) / 2) * size.width;
-      const sy = ((1 - projected.y) / 2) * size.height;
-      const d = Math.hypot(sx - px, sy - py);
-      if (d < bestDist) {
-        bestDist = d;
-        best = n.id;
-        bx = sx;
-        by = sy;
-        bestNode = n;
-      }
-    }
-
-    if (best !== hoverRef.current) {
-      hoverRef.current = best;
-      onHover(
-        best
-          ? { id: best, label: bestNode.label, meta: bestNode.meta, x: bx, y: by }
-          : null,
-      );
-    } else if (best) {
-      onHover({ id: best, label: bestNode.label, meta: bestNode.meta, x: bx, y: by });
-    }
+    // Fit the whole resolved topology between the header and the caption.
+    const f = heroFrame(size.width, size.height);
+    camera.position.set(f.camX, f.camY, f.distance);
   });
 
   return (
@@ -491,7 +466,7 @@ export function HeroGraph({
         accent={accent}
         budget={budgetRef}
       />
-      <Nodes accent={accent} dim={dim} hoverRef={hoverRef} />
+      <Nodes accent={accent} dim={dim} />
     </group>
   );
 }

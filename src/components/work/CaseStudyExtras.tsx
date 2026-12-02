@@ -282,7 +282,7 @@ export function CaseStudyExtras({ slug }: { slug: string }) {
                 >
                   <h3 className="mb-2 text-[1rem] md:mb-0">
                     <span
-                      className="mr-3 font-mono text-[0.6875rem]"
+                      className="mr-3 font-mono text-[0.75rem]"
                       style={{ color: "var(--accent)" }}
                     >
                       {String(i + 1).padStart(2, "0")}

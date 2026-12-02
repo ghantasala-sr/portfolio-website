@@ -58,11 +58,14 @@ export default async function CaseStudyPage({
       {/* Header. Above the fold, so it uses the CSS entrance rather than
           Reveal, the <h1> here is the LCP element and must never be hidden
           behind a transition that has not run yet. */}
-      <header className="shell mb-16">
+      {/* Two columns from lg: the thesis and summary on the left, the
+          verified numbers on the right, where a single 68ch column used to
+          leave half the page empty. */}
+      <header className="shell mb-16 grid gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <div>
         <div className="enter-fade mb-8 flex flex-wrap items-center gap-x-4 gap-y-2">
           <Link
             href="/work"
-            data-cursor="link"
             className="label transition-colors hover:text-text"
           >
             ← Work
@@ -87,14 +90,14 @@ export default async function CaseStudyPage({
 
         {/* The tagline is the thesis; it reads as a subtitle, not body copy. */}
         <p
-          className="enter-fade mt-5 max-w-[34ch] text-d3 leading-snug"
+          className="enter-fade ragged mt-5 max-w-[34ch] text-d3 leading-snug"
           data-delay="1"
         >
           {project.tagline}
         </p>
 
         <p
-          className="enter-fade prose-measure mt-8 text-[1.0625rem] leading-relaxed text-text-dim"
+          className="enter-fade ragged prose-measure mt-8 text-[1.0625rem] leading-relaxed text-text-dim"
           data-delay="2"
         >
           {project.summary}
@@ -106,8 +109,6 @@ export default async function CaseStudyPage({
               href={project.repo}
               target="_blank"
               rel="noreferrer noopener"
-              data-cursor="link"
-              data-magnetic
               className="flex h-11 items-center gap-2 border border-line px-5 text-[0.9375rem] transition-colors hover:border-line-strong"
             >
               Source ↗
@@ -118,8 +119,6 @@ export default async function CaseStudyPage({
               href={project.live}
               target="_blank"
               rel="noreferrer noopener"
-              data-cursor="link"
-              data-magnetic
               className="flex h-11 items-center gap-2 px-5 text-[0.9375rem] font-medium"
               style={{ background: "var(--accent)", color: "var(--bg)" }}
             >
@@ -127,15 +126,15 @@ export default async function CaseStudyPage({
             </a>
           )}
         </div>
-      </header>
+        </div>
 
       {/* Verified facts */}
       {project.facts.length > 0 && (
-        <section className="shell mb-20">
+        <section className="enter-fade self-end" data-delay="2">
           <p className="label mb-6 border-b border-line pb-4">
             Verified: each of these is checkable in the repository
           </p>
-          <dl className="grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-x-8 gap-y-10">
             {project.facts.map((f) => (
               <Reveal key={f.label}>
                 <dt
@@ -144,12 +143,12 @@ export default async function CaseStudyPage({
                 >
                   {f.value}
                 </dt>
-                <dd className="mt-3">
+                <dd className="metric-label mt-3">
                   <span className="block text-[0.9375rem] leading-snug">
                     {f.label}
                   </span>
                   <span
-                    className="mt-2 block font-mono text-[0.6875rem] leading-snug"
+                    className="mt-2 block font-mono text-[0.75rem] leading-snug"
                     style={{ color: "var(--faint)" }}
                   >
                     {f.source}
@@ -160,24 +159,33 @@ export default async function CaseStudyPage({
           </dl>
         </section>
       )}
+      </header>
 
       {cs ? (
         <>
-          {/* Problem */}
-          <section className="shell py-16">
-            <SectionHead index="01" label="The problem" />
-            <Reveal as="p" className="prose-measure text-[1.125rem] leading-relaxed">
-              {cs.problem}
-            </Reveal>
+          {/* Problem and approach side by side: both are one paragraph, and
+              stacked they made a long narrow column with nothing beside it.
+              Ragged, because justified prose here was hyphenating words like
+              "includ-ing" at the end of every other line. */}
+          <section className="shell py-14">
+            <SectionHead index="01" label="The problem, and the approach" />
+            <div className="grid gap-x-14 gap-y-8 lg:grid-cols-2">
+              <Reveal as="p" className="ragged text-[1.125rem] leading-relaxed">
+                {cs.problem}
+              </Reveal>
+              <Reveal
+                as="p"
+                delay={0.06}
+                className="ragged text-[1.0625rem] leading-relaxed text-text-dim"
+              >
+                {cs.approach}
+              </Reveal>
+            </div>
           </section>
 
           {/* Architecture */}
-          <section className="shell py-16">
-            <SectionHead
-              index="02"
-              label="How it works"
-              intro={cs.approach}
-            />
+          <section className="shell py-14">
+            <SectionHead index="02" label="How it works" />
             {project.hasDiagram && topo && (
               <ArchitectureDiagram
                 topo={topo}
@@ -192,7 +200,7 @@ export default async function CaseStudyPage({
           <CaseStudyExtras slug={project.slug} />
 
           {/* Decisions */}
-          <section className="shell py-16">
+          <section className="shell py-14">
             <SectionHead
               index={pad(afterExtras)}
               label="Decisions worth defending"
@@ -208,14 +216,14 @@ export default async function CaseStudyPage({
                 >
                   <h3 className="mb-3 text-[1.125rem] leading-snug">
                     <span
-                      className="mr-2 font-mono text-[0.6875rem]"
+                      className="mr-2 font-mono text-[0.75rem]"
                       style={{ color: "var(--accent)" }}
                     >
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     {d.title}
                   </h3>
-                  <p className="text-[0.9375rem] leading-relaxed text-text-dim">
+                  <p className="ragged text-[0.9375rem] leading-relaxed text-text-dim">
                     {d.body}
                   </p>
                 </Reveal>
@@ -224,21 +232,19 @@ export default async function CaseStudyPage({
           </section>
 
           {/* Learned */}
-          <section className="shell py-16">
+          <section className="shell py-14">
             <SectionHead index={pad(afterExtras + 1)} label="What I took from it" />
             {/* Accent rule, because this is the paragraph worth reading if
                 you only read one. */}
             <Reveal className="border-l-2 border-l-[var(--accent)] pl-6">
-              <blockquote
-                className="prose-measure text-[1.125rem] leading-relaxed"
-              >
+              <blockquote className="ragged max-w-[62ch] text-[clamp(1.125rem,1.6vw,1.375rem)] leading-relaxed">
                 {cs.learned}
               </blockquote>
             </Reveal>
           </section>
         </>
       ) : (
-        <section className="shell py-16">
+        <section className="shell py-14">
           <p className="prose-measure text-text-dim">
             A full write-up for this one is still to come. The source is the best
             documentation for now.
@@ -247,7 +253,7 @@ export default async function CaseStudyPage({
       )}
 
       {/* Stack */}
-      <section className="shell py-16">
+      <section className="shell py-14">
         <SectionHead index={pad(afterExtras + 2)} label="Stack" />
         <Reveal className="flex flex-wrap gap-x-3 gap-y-2">
           {project.stack.map((s) => (
@@ -266,7 +272,6 @@ export default async function CaseStudyPage({
       <section className="shell pt-16">
         <Link
           href={`/work/${next.slug}`}
-          data-cursor="view"
           className="group block border-t border-line pt-8"
         >
           <p className="label mb-3">Next project</p>

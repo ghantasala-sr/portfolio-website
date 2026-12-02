@@ -150,7 +150,6 @@ export function RepoConstellation() {
                 data-star
                 href={`/work/${nd.slug}`}
                 aria-label={`${nd.name}, ${nd.laneLabel}`}
-                data-cursor="view"
                 onClick={(ev) => {
                   // Keep it a real link so crawling, focus and modified clicks
                   // all behave; only intercept a plain left click to route

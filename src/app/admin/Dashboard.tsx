@@ -20,7 +20,6 @@ export function Dashboard({ data }: { data: ViewSnapshot }) {
         </div>
         <button
           type="button"
-          data-cursor="link"
           onClick={async () => {
             await fetch("/api/admin/logout", { method: "POST" });
             router.refresh();
