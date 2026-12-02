@@ -10,14 +10,14 @@ export const profile = {
   headlineTail: "and the harnesses that keep them honest.",
 
   subhead:
-    "MS Information Systems, Northeastern University. Based in Boston. I build event-driven multi-agent systems, warehouse pipelines, and the evaluation harnesses that make non-deterministic systems measurable.",
+    "MS Information Systems, Northeastern University. Based in the USA. I build event-driven multi-agent systems, warehouse pipelines, and the evaluation harnesses that make non-deterministic systems measurable.",
 
   status: {
     label: "Open to new grad & mid-level roles",
     available: true,
   },
 
-  location: "Boston, MA",
+  location: "USA",
   relocation: "Open to relocation",
 
   email: EMAIL,
@@ -59,7 +59,7 @@ export const profile = {
     "My work tends to land in one of three places. The first is agentic AI systems: event-driven architectures where specialist agents handle different parts of a problem in parallel, with routing, tool integration, and human approval gates where autonomy is not appropriate. The second is data engineering: ELT pipelines that land messy source data into warehouses through layered transformations with schema constraints and lineage you can actually trace. The third is the connective tissue between them, the evaluation harnesses, observability, and guardrails that make non-deterministic systems measurable and safe enough to trust.",
     "Earlier, as a machine learning research assistant, I published two peer-reviewed papers on network threat detection. That work shaped how I think about evaluation: a number is only meaningful if you can explain what it does and does not tell you. It is also why, when I built an LLM-as-judge pipeline, I spent as much effort validating the judge against human labels as I did on the judge itself, and reported the disagreement rather than hiding it.",
     "I work with AI coding tools daily, primarily Claude Code and Codex. I treat them as force multipliers on well-understood patterns and slow down deliberately where correctness depends on judgment.",
-    "I am based in Boston and open to relocation.",
+    "I am based in the USA and open to relocation.",
   ],
 } as const;
 

@@ -17,6 +17,87 @@ const GH = "https://github.com/ghantasala-sr";
  */
 export const projects: Project[] = [
   {
+    slug: "shoplite",
+    name: "ShopLite",
+    tagline: "A small order platform, built to practise operating software in production",
+    summary:
+      "Three services on a local Kubernetes cluster, kept deliberately simple so the operations around them could be the point: deploys by pull request through GitOps, autoscaling on CPU and on queue lag, SLO alerting, load tests run to the breaking point, and three incident drills run blind, each written up as a blameless postmortem. The worst of them was silent. Every component reported healthy while confirmation emails stopped, and the transactional outbox is why every missed notification could be replayed without a duplicate.",
+    lane: "infra",
+    lanes: ["infra", "data-eng"],
+    stack: [
+      "Python",
+      "FastAPI",
+      "PostgreSQL",
+      "Kafka (Strimzi)",
+      "Redis Streams",
+      "Kubernetes (kind)",
+      "Kustomize",
+      "ArgoCD",
+      "KEDA",
+      "Sealed Secrets",
+      "Prometheus",
+      "Grafana",
+      "k6",
+      "GitHub Actions",
+    ],
+    facts: [
+      {
+        value: "~3,150",
+        label: "customers' missed confirmations recovered by an outbox replay",
+        source: "docs/postmortems/2026-11-30: 3,316 events in the replay window, after a silent failure",
+      },
+      {
+        value: "0",
+        label: "duplicates from that replay",
+        source: "Same postmortem: consumer idempotency meant no customer received a second email",
+      },
+      {
+        value: "3",
+        label: "blind incident drills, each with a postmortem and runbook",
+        source: "docs/postmortems and docs/runbooks: a loud outage, a partial one, and a silent one",
+      },
+      {
+        value: "2 → 8",
+        label: "notification workers, scaled by KEDA on Kafka consumer lag",
+        source: "k8s/overlays/prod/worker-scaler.yaml: about 20 waiting events per worker",
+      },
+    ],
+    repo: `${GH}/Shoplite`,
+    period: "2026",
+    featured: true,
+    hasDiagram: true,
+    caseStudy: {
+      problem:
+        "Most of what a portfolio shows stops at the point where the software runs. Operating it is a different skill: deploying without dropping requests, noticing that something is wrong before a customer does, finding a cause you did not plant, and recovering data that was supposed to be delivered. Those are hard to practise without production traffic and real incidents, so this project builds a small system for the purpose and then breaks it, including in ways the person debugging it does not know in advance.",
+      approach:
+        "An order service and an inventory service, each with its own Postgres, and a notification worker, all on a local kind cluster. Placing an order writes the order and its event in a single transaction to an outbox table, and a relay publishes from there, so a crash between the write and the publish cannot lose the event. Inventory reservations are idempotent, and the order service reaches inventory through jittered retries and a circuit breaker. CI lints, runs smoke tests against the whole stack and builds multi-architecture images tagged by commit; Kustomize overlays describe staging, prod and a perf copy of prod, and ArgoCD syncs them from Git, so promotion is a pull request. Prometheus and Grafana dashboards are defined as code with SLO-based alerts. After the drills, the event backbone moved from Redis Streams to Kafka on Strimzi, with the worker now scaling on consumer lag and a second, analytics consumer reading the same events.",
+      decisions: [
+        {
+          title: "An outbox, so no event depends on a second write",
+          body: "Writing the order and publishing its event are two operations, and anything between them can fail. Putting the event in the same transaction as the order, and publishing afterwards from that table, turns a lost notification into a delayed one. That is exactly what the silent incident tested: 3,316 events were still in the outbox, replaying them recovered about 3,150 customers, and idempotent consumers meant nobody received a duplicate.",
+        },
+        {
+          title: "Alert on outcomes, not on components",
+          body: "In the silent incident every pod, probe and dashboard was healthy while confirmation emails had stopped, because the worker was reading from the wrong Redis database. No alert fired; a customer reported it after four minutes. The fix was not a better health check on any one component but an end-to-end alert on whether orders lead to notifications at all.",
+        },
+        {
+          title: "Load test until it breaks, then find out why",
+          body: "The stress test found the bottleneck somewhere unexpected: inventory-service, which takes traffic from customers and from order-service at once. Autoscaling moved the breaking point and brought failures down, and a spike test showed that pre-scaling improved tail latency but not failures. It fixes how fast capacity arrives, not how much of it there is.",
+        },
+        {
+          title: "Roll back the change that lines up with the errors",
+          body: "The loud incident failed every order for about 27 minutes after a wrong inventory port reached production. The alert fired the minute the change rolled out; most of the time went to diagnosing rather than reverting. The lesson recorded is to undo the coinciding change first, and that kubectl apply does not remove an override someone set by hand.",
+        },
+        {
+          title: "Know what GitOps cannot see",
+          body: "ArgoCD with self-heal reverted deleted resources and edited values it declared, and bad configuration merged through Git deployed exactly as written and was fixed by a revert. But a field or a pod added by hand was never detected, because GitOps compares the cluster against what Git declares, not against everything that exists. That gap is how the silent incident's misconfiguration survived.",
+        },
+      ],
+      learned:
+        "The partial incident changed how I read a dashboard. A single misbehaving pod made about 0.2% of orders slow, no order failed, and retries quietly absorbed the damage, so the problem sat entirely below the p95 everyone looks at. A system can be healthy on every percentile you chart and still be failing a specific set of customers. What catches that is not more dashboards but choosing to measure the outcome a customer would notice, which is the same lesson the silent incident taught from the other side.",
+    },
+  },
+  {
     slug: "gatekeeper",
     name: "Gatekeeper",
     tagline: "A multi-tenant AI assistant where Postgres, not the model, decides what you see",

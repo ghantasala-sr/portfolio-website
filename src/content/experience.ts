@@ -4,7 +4,7 @@ export const experience: ExperienceRole[] = [
   {
     org: "Northeastern University",
     title: "Graduate Teaching Assistant. DAMG 7374",
-    location: "Boston, MA",
+    location: "USA",
     period: "Jan 2026 – Apr 2026",
     artifact: {
       label: "Course labs on GitHub",
@@ -73,7 +73,7 @@ export const education: Education[] = [
   {
     org: "Northeastern University",
     degree: "Master of Science, Information Systems",
-    location: "Boston, MA",
+    location: "USA",
     period: "Aug 2024 – May 2026",
     gpa: "4.0 / 4.0",
   },

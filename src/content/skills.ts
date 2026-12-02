@@ -213,7 +213,7 @@ export const now: { updated: string; items: NowItem[] } = {
     },
     {
       label: "Looking for",
-      body: "New grad and mid-level software engineering roles in AI systems, data engineering or backend infrastructure. Boston-based, open to relocation.",
+      body: "New grad and mid-level software engineering roles in AI systems, data engineering or backend infrastructure. Based in the USA, open to relocation.",
     },
   ],
 };

@@ -1,5 +1,6 @@
 import type { Topology } from "./types";
 import { adsightTopology } from "./adsight";
+import { shopliteTopology } from "./shoplite";
 import { gatekeeperTopology } from "./gatekeeper";
 import { gatekeeperEnclaveTopology } from "./gatekeeperEnclave";
 import { voicedeskTopology } from "./voicedesk";
@@ -26,6 +27,7 @@ import {
 
 /** Keyed by project slug, so a card or page resolves its own topology. */
 export const topologies: Record<string, Topology> = {
+  shoplite: shopliteTopology,
   gatekeeper: gatekeeperTopology,
   "gatekeeper-enclave": gatekeeperEnclaveTopology,
   voicedesk: voicedeskTopology,
